@@ -39,14 +39,22 @@ app.use((err, req, res, next) => {
 });
 
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => {
-  console.log(`\n🚀 LeaveFlow API running at http://localhost:${PORT}\n`);
-});
 
 if (!process.env.MONGODB_URI) {
-  console.error('❌ MONGODB_URI not set in .env file!');
-} else {
-  mongoose.connect(process.env.MONGODB_URI)
-    .then(() => console.log('✅ Connected to MongoDB Atlas'))
-    .catch(err => console.error('❌ MongoDB error:', err.message));
+  console.error('❌ MONGODB_URI not set in environment variables!');
+  process.exit(1);
 }
+
+mongoose.connect(process.env.MONGODB_URI)
+  .then(() => {
+    console.log('✅ Connected to MongoDB Atlas');
+
+    app.listen(PORT, () => {
+      console.log(`🚀 LeaveFlow API running on port ${PORT}`);
+    });
+
+  })
+  .catch(err => {
+    console.error('❌ MongoDB connection error:', err.message);
+    process.exit(1);
+  });
